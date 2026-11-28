@@ -18,6 +18,32 @@
 
 ---
 
+## 📸 Application Preview
+
+<p align="center">
+  <img src="docs/screenshots/home.png" width="90%" alt="NOVA Home Dashboard" />
+  <br>
+  <em><strong>Home Dashboard</strong> — Desktop Capture (DXGI), PlayStation® / Console Remote, and Local Video Source Selection.</em>
+</p>
+
+<br>
+
+<p align="center">
+  <img src="docs/screenshots/cinema.png" width="90%" alt="NOVA Cinema Real-Time Player" />
+  <br>
+  <em><strong>Cinema Mode</strong> — Real-time 60 FPS live player with interactive split comparison and speed controls.</em>
+</p>
+
+<br>
+
+<p align="center">
+  <img src="docs/screenshots/node_graph.png" width="90%" alt="NOVA Professional Node Pipeline" />
+  <br>
+  <em><strong>Professional Node Pipeline</strong> — 4-stage neural pipeline, CAS Sharpness, and feathered HUD mask protection.</em>
+</p>
+
+---
+
 ## 🌟 Overview
 
 **NOVA iGPU Enhancer** is a specialized real-time video and gameplay enhancement suite engineered specifically for **Integrated GPUs (iGPUs)** and low-power mobile platforms, including:
