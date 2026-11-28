@@ -1,0 +1,41 @@
+# Build & Compilation outputs
+build/
+bin/
+obj/
+x64/
+x86/
+Release/
+Debug/
+*.dir/
+*.vcxproj*
+*.sln
+!CMakeLists.txt
+*.pdb
+*.ilk
+*.tlog
+*.lastbuildstate
+*.idb
+*.exp
+*.lib
+*.res
+
+# Executables & runtime caches (Host releases on GitHub Releases)
+*.exe
+webview_data/
+*.log
+nova_debug.log
+
+# Visual Studio & IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Operating System
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Scratch files
+scratch/
+convert_to_pdf.py

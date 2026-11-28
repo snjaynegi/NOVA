@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA - AI Video & Real-Time iGPU Enhancer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- NOVA Header Bar (Anti-Crop Responsive Layout) -->
+    <header class="nova-header" data-drag-region>
+        <div class="header-left">
+            <div class="brand-block" id="windowDragRegion" title="Drag to move window">
+                <img src="app_icon.png" alt="NOVA" class="nova-logo">
+                <span class="nova-title">NOVA</span>
+                <span class="nova-version">v2.2.4</span>
+            </div>
+
+            <!-- Primary Workflow Navigation Tabs -->
+            <nav class="nova-tabs">
+                <button class="v-tab active" data-tab="home" title="Home (Source Selection)">
+                    <svg class="v-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Home</span>
+                </button>
+                <button class="v-tab" data-tab="cinema" title="Cinema (Real-Time Player & Split Preview)">
+                    <svg class="v-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span>Cinema</span>
+                </button>
+                <button class="v-tab" data-tab="professional" title="Professional (Neural Node Pipeline)">
+                    <svg class="v-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span>Professional</span>
+                </button>
+                <button class="v-tab" data-tab="colour" title="Colour Calibration">
+                    <svg class="v-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a7 7 0 1 0 7 7"/></svg>
+                    <span>Colour</span>
+                </button>
+                <button class="v-tab" data-tab="export" title="Export & Recording">
+                    <svg class="v-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Export</span>
+                </button>
+                <button class="v-tab" data-tab="settings" title="Settings & Hardware Configuration">
+                    <svg class="v-tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="header-right">
+            <!-- Compact Single-Line Hardware Chip -->
+            <div class="ep-chip" title="Hardware: Intel Iris Xe Graphics (DirectML EP)">
+                <span class="ep-dot"></span>
+                <span class="ep-text">Iris Xe DirectML</span>
+            </div>
+
+            <!-- Sleek Master Action Button -->
+            <button id="btnRunPipeline" class="btn-run-pipeline">
+                <span class="run-icon">⚡</span>
+                <span id="runBtnLabel">RUN PIPELINE</span>
+            </button>
+
+            <!-- Always-Visible Native Windows Control Buttons -->
+            <div class="window-buttons">
+                <button id="btnMinimize" class="w-btn" title="Minimize (Esc)">
+                    <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1" y="5.5" width="10" height="2" rx="0.5" fill="currentColor"/></svg>
+                </button>
+                <button id="btnMaximize" class="w-btn" title="Maximize">
+                    <svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+                </button>
+                <button id="btnClose" class="w-btn close" title="Close">
+                    <svg width="12" height="12" viewBox="0 0 12 12"><line x1="2" y1="2" x2="10" y2="10" stroke="currentColor" stroke-width="1.4"/><line x1="10" y1="2" x2="2" y2="10" stroke="currentColor" stroke-width="1.4"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="nova-body">
+        
+        <!-- 1. TAB: HOME (3-Card Layout) -->
+        <section id="tab-home" class="nova-pane active">
+            <div class="home-hero">
+                <h1 class="hero-heading">Real-Time AI Video & Gameplay Enhancement</h1>
+                <p class="hero-subheading">Select your live input source to begin real-time neural rendering and frame generation pipeline.</p>
+            </div>
+
+            <!-- Hidden File Input for Video Loading -->
+            <input type="file" id="videoFileInput" accept="video/mp4,video/mkv,video/avi,video/mov,video/webm" style="display: none;">
+
+            <!-- 3 Clean Sources: Desktop Capture, Console/PS5, Local Video -->
+            <div class="source-grid three-columns">
+                <!-- Source 1: Desktop Duplication (Default) -->
+                <div class="source-card active" id="cardDesktop" data-source="desktop">
+                    <div class="source-badge" id="badgeDesktop">CONNECTED</div>
+                    <div class="source-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    </div>
+                    <h3 class="source-title">Desktop Capture (DXGI)</h3>
+                    <p class="source-desc">DirectX 11 hardware desktop surface duplication with ultra-low latency. Native capture for PC games and apps.</p>
+                    <div class="source-footer">
+                        <span>1280×720 (720p)</span>
+                        <span class="tag-status" id="tagDesktopStatus">Active Feed</span>
+                    </div>
+                </div>
+
+                <!-- Source 2: PlayStation / Console Remote -->
+                <div class="source-card" id="cardConsole" data-source="console">
+                    <div class="source-badge warning" id="badgeConsole">OFFLINE</div>
+                    <div class="source-icon-wrap ps-icon-wrap" title="PlayStation Direct Capture">
+                        <svg viewBox="0 0 1024 1024" fill="currentColor">
+                            <path d="M242.37 595.7c-21.06 14-14 40.72 30.89 53.36a302.24 302.24 0 0 0 146 11.23c2.81 0 5.62-1.4 7-1.4v-47.75l-47.74 15.45c-18.25 5.62-36.51 7-54.76 2.81-14-4.21-11.23-12.64 5.62-19.66L426.32 576v-52l-134.8 46.34a181.6 181.6 0 0 0-49.15 25.36zm325.77-210.63v136.21c57.57 28.08 102.51 0 102.51-73 0-74.42-26.68-108.12-103.91-134.8-40.72-14-82.85-26.68-125-35.1v405.78l98.29 29.49V372.43c0-15.45 0-26.68 11.23-22.47 15.48 4.22 16.88 19.66 16.88 35.11zM750.69 563.4c-40.72-14-84.25-19.66-126.38-15.45-22.47 1.4-43.53 7-63.19 14l-4.21 1.4v54.76l91.27-33.7c18.25-5.62 36.51-7 54.76-2.81 14 4.21 11.23 12.64-5.62 19.66l-140.42 52v53.36L750.69 635c14-5.62 26.68-12.64 37.91-23.87 9.83-14.03 5.62-33.69-37.91-47.73z"/>
+                        </svg>
+                    </div>
+                    <h3 class="source-title">PlayStation / Console Remote</h3>
+                    <p class="source-desc">Direct HDMI capture card (Elgato / Cam Link) or PS Remote Play stream. Upscale 30 FPS console games to 60 FPS.</p>
+                    <div class="source-footer">
+                        <span>HDMI / UVC Capture</span>
+                        <span class="tag-ready" id="tagConsoleStatus">Click to Scan</span>
+                    </div>
+                </div>
+
+                <!-- Source 3: Local Video File (Browse & Drag-and-Drop) -->
+                <div class="source-card drop-target" id="cardVideoFile" data-source="file">
+                    <div class="source-badge" id="badgeFile">READY</div>
+                    <div class="source-icon-wrap">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </div>
+                    <h3 class="source-title" id="fileCardTitle">Local Video File</h3>
+                    <p class="source-desc" id="fileCardDesc">Click to browse or drag and drop any MP4 / MKV video file for AI upscaling and 60 FPS frame interpolation.</p>
+                    <div class="source-footer">
+                        <span id="fileCardMeta">Browse / Drag & Drop</span>
+                        <span class="tag-ready" id="tagFileStatus">Select File</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pipeline Quick Stats -->
+            <div class="home-stats-strip">
+                <div class="stat-item">
+                    <span class="stat-label">AI Execution Provider</span>
+                    <span class="stat-value highlight">DirectML (Intel Iris Xe 96 EU)</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Super-Resolution Target</span>
+                    <span class="stat-value">1280×720 ➔ 1920×1080 (2.0x)</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Frame Generation</span>
+                    <span class="stat-value">NOVA-FG (Integrated 2x Multiplier)</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Hotkey Hook</span>
+                    <span class="stat-value"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. TAB: CINEMA (Real-Time Player & Live Split Preview) -->
+        <section id="tab-cinema" class="nova-pane">
+            <div class="cinema-viewport">
+                <!-- Video / Screen Canvas Area with Pixel-Accurate Split View -->
+                <div class="cinema-canvas-container" id="cinemaContainer" style="--split-pct: 0%;">
+                    <!-- Minimal Clean Corner FPS Counter (Only visible telemetry element) -->
+                    <div class="minimal-fps-counter" id="cinemaCornerFps">
+                        <span class="fps-dot"></span>
+                        <span class="fps-num" id="cinemaFpsNum">60.0</span>
+                        <span class="fps-unit">FPS</span>
+                    </div>
+
+                    <div class="split-view-wrapper" id="splitView">
+                        <!-- Layer 1: Left / Base = Original Feed (720p 30 FPS) -->
+                        <div class="cinema-split-side original" id="cinemaSideOriginal">
+                            <!-- Procedural 60 FPS Cyberpunk Game Simulation Surface -->
+                            <canvas id="cinemaCanvasOriginal" class="cinema-media-surface"></canvas>
+                            <!-- Live Screen / Game Window Video Stream or File -->
+                            <video id="cinemaVideoOriginal" class="cinema-media-surface" playsinline autoplay muted loop style="display: none;"></video>
+                        </div>
+
+                        <!-- Layer 2: Right / Top = NOVA AI Enhanced (1080p 60 FPS) clipped by split handle -->
+                        <div class="cinema-split-side enhanced" id="cinemaSideEnhanced">
+                            <!-- Enhanced Canvas Surface -->
+                            <canvas id="cinemaCanvasEnhanced" class="cinema-media-surface enhanced-filter"></canvas>
+                            <!-- Enhanced Video Surface -->
+                            <video id="cinemaVideoEnhanced" class="cinema-media-surface enhanced-filter" playsinline autoplay muted loop style="display: none;"></video>
+                        </div>
+
+                        <!-- Interactive Draggable Split Handle (Only in compare mode) -->
+                        <div class="split-handle" id="splitHandle">
+                            <div class="handle-line"></div>
+                            <div class="handle-thumb">⮂ ⮃</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cinema Transport Bar -->
+                <div class="cinema-transport-bar">
+                    <div class="transport-left">
+                        <button class="transport-btn play" id="btnCinemaPlay" title="Toggle Play / Pause">⏸</button>
+                        <div class="stream-timer" id="cinemaTimer">00:00:00</div>
+                        <div class="source-tag-chip" id="cinemaSourceChip">Minecraft (1080p 60 FPS)</div>
+                    </div>
+
+                    <div class="transport-center">
+                        <div class="cinema-source-actions">
+                            <button class="cinema-action-btn active" id="btnCinemaScreenCapture" title="Capture Live PC Game Window or Screen">
+                                <span>⚡</span> Stream Minecraft / Screen
+                            </button>
+                            <button class="cinema-action-btn" id="btnCinemaCaptureCard" title="Stream HDMI Capture Card (Kreo Lynx / Elgato)">
+                                <span>📺</span> Capture Card
+                            </button>
+                            <button class="cinema-action-btn" id="btnCinemaOpenFile" title="Open Local Gameplay Video">
+                                <span>📁</span> Open Video
+                            </button>
+                            <button class="cinema-action-btn" id="btnCinemaGameDemo" title="Built-in Cyberpunk Game Footage">
+                                <span>🎮</span> Demo Reel
+                            </button>
+                        </div>
+
+                        <div class="speed-toggle-group">
+                            <button class="speed-btn active" data-speed="1.0">1.0×</button>
+                            <button class="speed-btn" data-speed="1.5">1.5×</button>
+                            <button class="speed-btn" data-speed="2.0">2.0×</button>
+                        </div>
+                    </div>
+
+                    <div class="transport-right">
+                        <button class="transport-icon-btn" id="btnCinemaResetSplit" title="Toggle A/B Comparison Split">◫ Compare</button>
+                        <button class="transport-icon-btn" id="btnCinemaSnapshot" title="Snapshot Screenshot">📸</button>
+                        <button class="transport-icon-btn" id="btnFullscreen" title="Fullscreen (F11)">⛶ Fullscreen</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TAB: PROFESSIONAL (Connected Nodes & Iris Neural Signal Pulse) -->
+        <section id="tab-professional" class="nova-pane">
+            <div class="pro-toolbar">
+                <div class="pro-mode-switcher">
+                    <button class="pro-mode-btn" id="btnModeList">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        <span>List View</span>
+                    </button>
+                    <button class="pro-mode-btn active" id="btnModeNode">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="6" height="6"/><rect x="15" y="3" width="6" height="6"/><rect x="9" y="15" width="6" height="6"/><path d="M6 9v3a3 3 0 0 0 3 3h3m3-6v3a3 3 0 0 1-3 3"/></svg>
+                        <span>Node Graph</span>
+                    </button>
+                </div>
+
+                <div class="pro-actions">
+                    <button class="pro-btn-secondary" id="btnAutoLayout">Fit Graph</button>
+                    <button class="pro-btn-secondary" id="btnResetNodes">Reset Pipeline</button>
+                    <div class="status-indicator-tag active">DirectML Pipeline Ready</div>
+                </div>
+            </div>
+
+            <!-- VIEW 1: NODE GRAPH WORKSPACE -->
+            <div class="node-workspace" id="nodeWorkspace">
+                <!-- Interactive Flowchart Canvas Area with SVG Signal Pulse -->
+                <div class="node-canvas-area" id="nodeCanvasArea">
+                    <svg class="node-connection-svg" id="nodeSvgLines">
+                        <defs>
+                            <!-- Iris Neural Glow Filter for Signal Pulse -->
+                            <filter id="orchidGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur stdDeviation="4" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+
+                        <!-- Dynamic Cable 1: Source ➔ Optical Flow -->
+                        <path id="cable1Base" class="cable-base" fill="none"/>
+                        <path id="cable1Flow" class="cable-flow" fill="none"/>
+                        <circle id="pulse1" class="signal-pulse" r="4.5" fill="#e879f9" filter="url(#orchidGlow)"/>
+
+                        <!-- Dynamic Cable 2: Optical Flow ➔ Super-Resolution -->
+                        <path id="cable2Base" class="cable-base" fill="none"/>
+                        <path id="cable2Flow" class="cable-flow" fill="none"/>
+                        <circle id="pulse2" class="signal-pulse" r="4.5" fill="#e879f9" filter="url(#orchidGlow)"/>
+
+                        <!-- Dynamic Cable 3: Super-Resolution ➔ Display Presenter -->
+                        <path id="cable3Base" class="cable-base" fill="none"/>
+                        <path id="cable3Flow" class="cable-flow green" fill="none"/>
+                        <circle id="pulse3" class="signal-pulse green" r="4.5" fill="#10b981" filter="url(#orchidGlow)"/>
+                    </svg>
+
+                    <!-- Node 1: Source Input -->
+                    <div class="graph-node" id="node1" style="left: 30px; top: 110px;">
+                        <div class="node-header">
+                            <span class="node-pill in">INPUT</span>
+                            <span class="node-title">Desktop Capture</span>
+                        </div>
+                        <div class="node-body">
+                            <div class="node-meta-row"><span>Source:</span> <strong>DXGI Surface</strong></div>
+                            <div class="node-meta-row"><span>Render:</span> <strong>1280 × 720</strong></div>
+                            <div class="node-meta-row"><span>Format:</span> <strong>BGRA8 UNORM</strong></div>
+                        </div>
+                        <div class="node-socket out" id="socket1Out"></div>
+                    </div>
+
+                    <!-- Node 2: Optical Flow & Motion -->
+                    <div class="graph-node" id="node2" style="left: 225px; top: 110px;">
+                        <div class="node-socket in" id="socket2In"></div>
+                        <div class="node-header">
+                            <span class="node-pill">NOVA</span>
+                            <span class="node-title">NOVA Frame Gen</span>
+                        </div>
+                        <div class="node-body">
+                            <div class="node-meta-row"><span>Engine:</span> <strong>NOVA-FG (SM 5.0)</strong></div>
+                            <div class="node-meta-row"><span>Scale:</span> <strong>2x Multiplier</strong></div>
+                            <div class="node-meta-row"><span>Mask:</span> <strong>Dual-Sobel</strong></div>
+                        </div>
+                        <div class="node-socket out" id="socket2Out"></div>
+                    </div>
+
+                    <!-- Node 3: Super-Resolution (DirectML) -->
+                    <div class="graph-node selected" id="node3" style="left: 420px; top: 110px;">
+                        <div class="node-socket in" id="socket3In"></div>
+                        <div class="node-header">
+                            <span class="node-pill ai">DIRECTML</span>
+                            <span class="node-title">Super-Resolution</span>
+                        </div>
+                        <div class="node-body">
+                            <div class="node-meta-row"><span>Backend:</span> <strong>Iris Xe / DML</strong></div>
+                            <div class="node-meta-row"><span>Multiplier:</span> <strong>2.00x Scale</strong></div>
+                            <div class="node-meta-row"><span>Target:</span> <strong>1920 × 1080</strong></div>
+                        </div>
+                        <div class="node-socket out" id="socket3Out"></div>
+                    </div>
+
+                    <!-- Node 4: Final Presenter -->
+                    <div class="graph-node" id="node4" style="left: 615px; top: 110px;">
+                        <div class="node-socket in" id="socket4In"></div>
+                        <div class="node-header">
+                            <span class="node-pill green">OUTPUT</span>
+                            <span class="node-title">Display Presenter</span>
+                        </div>
+                        <div class="node-body">
+                            <div class="node-meta-row"><span>Target:</span> <strong>60.0 FPS Sync</strong></div>
+                            <div class="node-meta-row"><span>Frametime:</span> <strong>16.4 ms</strong></div>
+                            <div class="node-meta-row"><span>Buffer:</span> <strong>Swapchain</strong></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Inspector Panel -->
+                <aside class="node-inspector">
+                    <div class="inspector-header">
+                        <span class="inspector-badge">NODE SETTINGS</span>
+                        <h3 class="inspector-title" id="inspectorNodeTitle">Super-Resolution (DirectML)</h3>
+                    </div>
+
+                    <div class="inspector-content">
+                        <div class="param-group">
+                            <label class="param-label">Neural Model Architecture</label>
+                            <select id="paramModel" class="param-select">
+                                <option value="sr_x2" selected>DirectML SuperRes x2 (Distilled Iris Xe)</option>
+                                <option value="real_esrgan">Real-ESRGAN Compact (High Texture)</option>
+                                <option value="bilinear">DirectX 11 Hardware Bilinear (0% GPU)</option>
+                            </select>
+                        </div>
+
+                        <div class="param-group">
+                            <label class="param-label">Scaling Multiplier</label>
+                            <div class="param-pill-group">
+                                <button class="param-pill" data-scale="1.33">1.33x</button>
+                                <button class="param-pill" data-scale="1.50">1.50x</button>
+                                <button class="param-pill" data-scale="1.75">1.75x</button>
+                                <button class="param-pill active" data-scale="2.00">2.00x</button>
+                            </div>
+                        </div>
+
+                        <div class="param-group">
+                            <div class="param-slider-head">
+                                <label class="param-label">Contrast Adaptive Sharpness</label>
+                                <span class="param-val" id="valParamSharpness">65%</span>
+                            </div>
+                            <input type="range" id="paramSharpness" min="0" max="100" value="65" class="param-range">
+                        </div>
+
+                        <div class="param-group">
+                            <label class="param-label">HUD Exclusion Mask Protection</label>
+                            <div class="param-toggle-row">
+                                <span class="param-subtext">Feather edges to prevent HUD text blurring</span>
+                                <label class="v-switch">
+                                    <input type="checkbox" id="paramHudMask" checked>
+                                    <span class="v-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="param-group">
+                            <label class="param-label">Execution Provider</label>
+                            <div class="param-chip active">DirectML (Intel Iris Xe Execution Units)</div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- VIEW 2: LIST VIEW WORKSPACE -->
+            <div class="list-workspace hidden" id="listWorkspace">
+                <div class="layers-stack">
+                    <div class="layer-card">
+                        <div class="layer-header">
+                            <span class="layer-num">01</span>
+                            <div class="layer-info">
+                                <span class="layer-name">Desktop Duplication Capture Layer</span>
+                                <span class="layer-sub">DXGI Windows Graphics Surface Interceptor</span>
+                            </div>
+                            <span class="layer-status">ACTIVE</span>
+                        </div>
+                        <div class="layer-body">
+                            <div class="layer-field"><span>Width:</span> 1280 px</div>
+                            <div class="layer-field"><span>Height:</span> 720 px</div>
+                            <div class="layer-field"><span>Buffer:</span> D3D11 Staging Texture</div>
+                        </div>
+                    </div>
+
+                    <div class="layer-card">
+                        <div class="layer-header">
+                            <span class="layer-num">02</span>
+                            <div class="layer-info">
+                                <span class="layer-name">DirectML Super-Resolution Layer</span>
+                                <span class="layer-sub">ONNX Runtime DirectML Hardware Tensor Execution</span>
+                            </div>
+                            <span class="layer-status">ACTIVE</span>
+                        </div>
+                        <div class="layer-body">
+                            <div class="layer-field"><span>Scale:</span> 2.00x Multiplier</div>
+                            <div class="layer-field"><span>Output:</span> 1920 × 1080 (1080p FHD)</div>
+                            <div class="layer-field"><span>Format:</span> NCHW FP32 Normalized</div>
+                        </div>
+                    </div>
+
+                    <div class="layer-card">
+                        <div class="layer-header">
+                            <span class="layer-num">03</span>
+                            <div class="layer-info">
+                                <span class="layer-name">NOVA-FG Frame Generation Layer</span>
+                                <span class="layer-sub">Neural-Orthogonal Vector Acceleration (Iris Xe SM 5.0)</span>
+                            </div>
+                            <span class="layer-status">ACTIVE</span>
+                        </div>
+                        <div class="layer-body">
+                            <div class="layer-field"><span>Target Budget:</span> 60.0 FPS Sync (&lt; 3.8 ms)</div>
+                            <div class="layer-field"><span>Queue:</span> 1 Frame Zero-Tear</div>
+                            <div class="layer-field"><span>Jitter:</span> ± 0.1 ms Variance</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TAB: COLOUR -->
+        <section id="tab-colour" class="nova-pane">
+            <div class="colour-grid">
+                <div class="colour-card">
+                    <h3 class="card-heading">Colour Management & HDR</h3>
+                    <div class="param-group">
+                        <label class="param-label">Colour Space & Transfer Function</label>
+                        <select class="param-select">
+                            <option selected>Rec. 709 (Standard Dynamic Range SDR)</option>
+                            <option>PQ / HDR10 (High Dynamic Range)</option>
+                            <option>HLG (Hybrid Log Gamma)</option>
+                        </select>
+                    </div>
+                    <div class="param-group">
+                        <div class="param-toggle-row">
+                            <div>
+                                <span class="param-title">AI Video HDR Tonemapping</span>
+                                <div class="param-subtext">Expand 8-bit SDR range into HDR luminance gamut</div>
+                            </div>
+                            <label class="v-switch">
+                                <input type="checkbox" id="cfgHdrToggle" checked>
+                                <span class="v-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="param-group">
+                        <div class="param-slider-head">
+                            <label class="param-label">Luminance Boost</label>
+                            <span class="param-val" id="valLuminance">1.15×</span>
+                        </div>
+                        <input type="range" id="sliderLuminance" min="80" max="150" value="115" class="param-range">
+                    </div>
+                </div>
+
+                <div class="colour-card">
+                    <h3 class="card-heading">Visual Grading Adjustments</h3>
+                    <div class="param-group">
+                        <div class="param-slider-head">
+                            <label class="param-label">Chroma Saturation</label>
+                            <span class="param-val" id="valSaturation">105%</span>
+                        </div>
+                        <input type="range" id="sliderSaturation" min="80" max="140" value="105" class="param-range">
+                    </div>
+                    <div class="param-group">
+                        <div class="param-slider-head">
+                            <label class="param-label">Shadow Contrast</label>
+                            <span class="param-val" id="valContrast">0.00</span>
+                        </div>
+                        <input type="range" id="sliderContrast" min="-20" max="20" value="0" class="param-range">
+                    </div>
+                    <div class="param-group">
+                        <div class="param-slider-head">
+                            <label class="param-label">Highlight Retention</label>
+                            <span class="param-val" id="valHighlight">90%</span>
+                        </div>
+                        <input type="range" id="sliderHighlight" min="50" max="100" value="90" class="param-range">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. TAB: EXPORT -->
+        <section id="tab-export" class="nova-pane">
+            <div class="export-card">
+                <h3 class="card-heading">Export & Recording Queue</h3>
+                <p class="export-sub">Record or render enhanced gameplay streams directly to video storage.</p>
+                <div class="export-form-grid">
+                    <div class="param-group">
+                        <label class="param-label">Container Format</label>
+                        <select class="param-select">
+                            <option selected>MP4 (MPEG-4 Part 14)</option>
+                            <option>MKV (Matroska Video)</option>
+                        </select>
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Hardware Encoder</label>
+                        <select class="param-select">
+                            <option selected>Intel QuickSync Video (QSV H.264/HEVC)</option>
+                            <option>Software (x264)</option>
+                        </select>
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Target Bitrate</label>
+                        <select class="param-select">
+                            <option>15 Mbps (Standard 1080p)</option>
+                            <option selected>25 Mbps (High Fidelity 1080p60)</option>
+                            <option>45 Mbps (Lossless Archive)</option>
+                        </select>
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Output Directory</label>
+                        <input type="text" class="param-input" value="C:\Users\sanja\Videos\NovaCaptures">
+                    </div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button class="pro-btn-secondary" id="btnStartExport" style="background: linear-gradient(135deg, var(--v-violet), var(--v-orchid)); color: white; border: none; padding: 10px 22px; font-weight: 700;">
+                        Start Hardware Recording Queue
+                    </button>
+                    <span id="exportStatusText" style="margin-left: 14px; font-size: 12px; color: var(--v-text-secondary);"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. TAB: SETTINGS -->
+        <section id="tab-settings" class="nova-pane">
+            <div class="settings-wrap">
+                <div class="colour-card">
+                    <h3 class="card-heading">System & GPU Configuration</h3>
+                    <div class="param-group">
+                        <label class="param-label">Hardware Execution Provider</label>
+                        <select class="param-select" id="cfgGpuSelect">
+                            <option selected>Intel(R) Iris(R) Xe Graphics (DirectML EP - Device 0)</option>
+                            <option>Microsoft Basic Render Driver (Fallback CPU)</option>
+                        </select>
+                    </div>
+                    <div class="param-group">
+                        <label class="param-label">Global Activation Hotkey</label>
+                        <div class="hotkey-field">
+                            <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>
+                            <span class="hotkey-status">Registered</span>
+                        </div>
+                    </div>
+                    <div class="param-group">
+                        <div class="param-toggle-row">
+                            <div>
+                                <span class="param-title">Resume last source at startup</span>
+                                <div class="param-subtext">Automatically binds to previously captured display stream</div>
+                            </div>
+                            <label class="v-switch">
+                                <input type="checkbox" checked>
+                                <span class="v-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="param-group">
+                        <div class="param-toggle-row">
+                            <div>
+                                <span class="param-title">Minimize to system notification tray</span>
+                                <div class="param-subtext">Keep NOVA resident in memory waiting for hotkey trigger</div>
+                            </div>
+                            <label class="v-switch">
+                                <input type="checkbox" checked>
+                                <span class="v-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div style="margin-top: 24px; display: flex; align-items: center; gap: 14px;">
+                        <button class="pro-btn-secondary" id="btnSaveConfig" style="background: linear-gradient(135deg, var(--v-violet), var(--v-orchid)); color: white; border: none; padding: 10px 22px; font-weight: 700;">
+                            Save Configuration to config.cfg
+                        </button>
+                        <span id="saveStatusText" style="font-size: 12px; color: #10b981;"></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Native-style Alert Modal -->
+    <div class="nova-modal-backdrop" id="alertModal" style="display: none;">
+        <div class="nova-modal">
+            <div class="modal-icon-wrap warning">
+                <span>⚠️</span>
+            </div>
+            <div class="modal-content">
+                <h3 class="modal-title" id="modalTitle">Device Not Detected</h3>
+                <p class="modal-message" id="modalMessage">Unable to detect capture device. Please ensure your HDMI capture card or PS Remote Play stream is active and connected.</p>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn-primary" id="btnModalOk">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Telemetry HUD Bar -->
+    <footer class="nova-footer">
+        <div class="footer-metrics">
+            <div class="metric-pill">
+                <span class="m-label">RESOLUTION:</span>
+                <span class="m-val" id="hudRes">1280×720 ➔ 1080p</span>
+            </div>
+            <div class="metric-pill">
+                <span class="m-label">FPS:</span>
+                <span class="m-val highlight" id="hudFps">60.2 FPS</span>
+                <span class="m-sub" id="hudBaseFps">(Base: 31.0)</span>
+            </div>
+            <div class="metric-pill">
+                <span class="m-label">LATENCY:</span>
+                <span class="m-val" id="hudLatency">16.4 ms</span>
+            </div>
+            <div class="metric-pill">
+                <span class="m-label">iGPU VRAM:</span>
+                <span class="m-val" id="hudVram">1.4 GB / DirectML</span>
+            </div>
+        </div>
+        <div class="footer-actions">
+            <button class="footer-drawer-btn" id="btnToggleConsole">
+                <span class="drawer-dot"></span>
+                <span>Console Log</span>
+                <span class="drawer-arrow">▲</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- Expandable Bottom Console Drawer -->
+    <div class="console-drawer collapsed" id="consoleDrawer">
+        <div class="console-body" id="consoleLogs">
+            <div class="c-line info">[00:00:01] NOVA Engine v2.2.4 initialized.</div>
+            <div class="c-line info">[00:00:01] DirectML execution provider attached to Intel Iris Xe (96 EU).</div>
+            <div class="c-line success">[00:00:01] Desktop Duplication capture stage hooked. Ready for Hotkey (Ctrl + Shift + V).</div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
